@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>與劉徽爺爺對話 - 圓周率預習</title>
+    <style>
+        /* --- 1. 頁面風格：古代書卷風 --- */
+        body {
+            font-family: "Microsoft JhengHei", "Heiti TC", serif;
+            background-color: #f3e5c2;
+            /* 模擬宣紙紋理 */
+            background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.3) 0, rgba(255,255,255,0.3) 1px, transparent 0, transparent 50%);
+            background-size: 20px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            height: 100vh;
+            box-sizing: border-box;
+            color: #4e342e;
+        }
+
+        h1 {
+            margin: 10px 0;
+            font-size: 1.6rem;
+            color: #5d4037;
+            border-bottom: 3px double #8d6e63;
+            padding-bottom: 5px;
+        }
+
+        /* --- 2. SVG 劉徽頭像 (不需要外部圖片) --- */
+        #avatar-container {
+            width: 220px;
+            height: 220px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0px 5px 5px rgba(0,0,0,0.2));
+        }
+
+        /* 嘴巴動畫控制 */
+        .mouth {
+            transition: ry 0.1s; /* 控制嘴巴張開的流暢度 */
+        }
+        
+        /* 當加上 talking class 時，嘴巴會動 */
+        .talking .mouth {
+            animation: talk 0.2s infinite alternate;
+        }
+
+        @keyframes talk {
+            0% { ry: 1; }   /* 閉嘴 (垂直半徑小) */
+            100% { ry: 6; } /* 張嘴 (垂直半徑大) */
+        }
+
+        /* 身體輕微呼吸動畫 */
+        .body-shape {
+            animation: breathe 3s infinite ease-in-out;
+            transform-origin: bottom center;
+        }
+        @keyframes breathe {
+            0% { transform: scaleY(1); }
+            50% { transform: scaleY(1.02); }
+            100% { transform: scaleY(1); }
+        }
+
+
+        /* --- 3. 對話框區域 --- */
+        #chat-container {
+            width: 95%;
+            max-width: 650px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid #795548;
+            border-radius: 15px;
+            padding: 15px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        #chat-history {
+            flex-grow: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding-right: 10px;
+            scroll-behavior: smooth;
+        }
+
+        /* 訊息樣式 */
+        .msg {
+            margin: 10px 0;
+            padding: 12px 16px;
+            border-radius: 15px;
+            max-width: 85%;
+            line-height: 1.6;
+            font-size: 1.05rem;
+            position: relative;
+        }
+        .msg.user {
+            background-color: #bbdefb;
+            color: #0d47a1;
+            align-self: flex-end;
+            margin-left: auto;
+            border-bottom-right-radius: 2px;
+        }
+        .msg.ai {
+            background-color: #ffccbc;
+            color: #bf360c;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+            border-left: 5px solid #d84315;
+        }
+        .ai-name { font-weight: bold; font-size: 0.85rem; margin-bottom: 5px; display: block; color: #a84418;}
+
+        /* --- 4. 輸入區域 --- */
+        #input-area { display: flex; gap: 10px; }
+        input {
+            flex-grow: 1; padding: 12px; border: 2px solid #8d6e63; border-radius: 10px;
+            font-size: 16px; outline: none;
+        }
+        input:focus { border-color: #5d4037; background: #fff8e1; }
+        
+        button {
+            padding: 10px 25px; background-color: #5d4037; color: white;
+            border: none; border-radius: 10px; cursor: pointer; font-size: 16px; font-weight: bold;
+            transition: 0.2s;
+        }
+        button:hover { background-color: #3e2723; }
+
+        .hint { font-size: 0.85rem; color: #5d4037; margin-top: 10px; text-align: center; background: rgba(255,213,79,0.3); padding: 5px; border-radius: 5px;}
+    </style>
+</head>
+<body>
+
+    <h1>劉徽爺爺的數學課室</h1>
+
+    <div id="avatar-container">
+        <svg viewBox="0 0 100 100" class="body-shape">
+            <circle cx="50" cy="15" r="8" fill="#333" />
+            <path d="M50 20 Q65 20 65 45 L35 45 Q35 20 50 20" fill="#333" />
+            
+            <ellipse cx="50" cy="45" rx="22" ry="25" fill="#ffe0b2" />
+            
+            <path d="M38 38 Q42 35 45 38" stroke="#333" stroke-width="1.5" fill="none" />
+            <path d="M55 38 Q58 35 62 38" stroke="#333" stroke-width="1.5" fill="none" />
+            
+            <circle cx="40" cy="42" r="2" fill="#333" />
+            <circle cx="60" cy="42" r="2" fill="#333" />
+            
+            <path d="M40 55 Q50 80 60 55 L50 90 Z" fill="#333" />
+            <path d="M35 50 Q50 55 65 50" stroke="#333" stroke-width="1" fill="none" />
+
+            <ellipse id="mouth" class="mouth" cx="50" cy="52" rx="3" ry="1" fill="#a05040" />
+
+            <path d="M20 90 Q50 80 80 90 L85 110 L15 110 Z" fill="#5d4037" />
+            <path d="M20 90 L50 110 L80 90" stroke="#8d6e63" stroke-width="2" fill="none" />
+        </svg>
+    </div>
+
+    <div id="chat-container">
+        <div id="chat-history">
+            <div class="msg ai">
+                <span class="ai-name">劉徽爺爺</span>
+                各位同學仔你好！老夫係劉徽（撫鬚）。聽講你哋開始學《圓周》，我特登嚟同大家講下故事。你想知我寫咗本咩書，定係想知我點樣用「割圓術」計出圓周率呢？
+            </div>
+        </div>
+        <div id="input-area">
+            <input type="text" id="user-input" placeholder="試著問：你寫了什麼書？" onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">發送</button>
+        </div>
+        <p class="hint">🔊 請開喇叭：劉徽爺爺會用廣東話親自講解！</p>
+    </div>
+
+    <script>
+        // --- 1. 豐富版知識庫 (已根據 P6 簡報內容擴充) ---
+        const knowledgeBase = [
+            // --- 簡報重點：人物與著作 ---
+            {
+                keywords: ["書", "著作", "九章", "寫", "作品"],
+                written: "我最著名的工作是為古書《九章算術》作注釋，寫成了《九章算術注》。這本書總結了中國古代的數學成就，我在書中詳細記錄了計算圓周率的方法。",
+                spoken: "老夫一生最自豪嘅，就係幫《九章算術》呢本古書寫注釋，即係解釋同補充。我寫嘅《九章算術注》，裡面就記載咗我點樣計圓周率嘅心得喇。"
+            },
+            {
+                keywords: ["朝代", "幾時", "什麼人", "哪裡人", "魏晉"],
+                written: "我是魏晉時期（公元3世紀）的數學家，距離現在已經有一千七百多年了。",
+                spoken: "我係魏晉時期嘅人，即係三國之後嗰個朝代。距離你哋而家，都有一千七百幾年囉，真係光陰似箭呀。"
+            },
+
+            // --- 簡報重點：舊方法的錯誤 (周三徑一) ---
+            {
+                keywords: ["以前", "古人", "舊", "3", "周三徑一"],
+                written: "在我之前，古人認為「周三徑一」，意思是圓周是直徑的 3 倍（即 π=3）。但我發現這是不準確的，這樣計算出來的圓周會比實際短，誤差很大。",
+                spoken: "喺我之前呀，啲人成日話「周三徑一」，以為圓周率係 3。但我計過數，發現咁樣計個圓周會細咗，根本唔準！所以我先決心要搵個準確嘅數出嚟。"
+            },
+
+            // --- 簡報重點：割圓術 (詳細) ---
+            {
+                keywords: ["割圓術", "方法", "點計", "怎麼算", "切割"],
+                written: "我用的方法叫「割圓術」。我在圓內畫正六邊形，然後將邊數加倍：12、24、48...一直切分下去。我發現：「割之彌細，所失彌少」。意思是切得越細，剩下的空隙就越少，多邊形就越接近圓形。",
+                spoken: "我用嘅方法叫「割圓術」。即係喺圓形入面畫六角形，然後切開佢變十二角形，再切變二十四角... 一路切落去。我發現「割之彌細，所失彌少」，切得越細，個多邊形就越似個圓形，條數就越準！"
+            },
+            
+            // --- 簡報重點：計算結果 (徽率) ---
+            {
+                keywords: ["圓周率", "pi", "數值", "幾多", "徽率"],
+                written: "我辛苦計算到正 3072 邊形，得出的圓周率大約是 3.1416。後人為了紀念我，將這個數值稱為「徽率」。雖然現在電腦可以算到幾萬億位，但在古代這已經很不容易了。",
+                spoken: "當年老夫日計夜計，算到正三千零七十二邊形！得出個圓周率大約係 3.1416。後人俾面我，叫呢個數做「徽率」。你哋而家小學通常用 3.14 嚟計數就得㗎喇。"
+            },
+
+            // --- 數學概念：公式 ---
+            {
+                keywords: ["公式", "條式", "計算圓周", "直徑"],
+                written: "圓周的公式是：圓周 = 直徑 × 圓周率 (π)。記得直徑是半徑的兩倍。如果題目給半徑，要先乘 2 變直徑，再乘 3.14。",
+                spoken: "記住個口訣：「圓周等於直徑乘圓周率」。如果有半徑，就乘 2 變直徑先，再乘 3.14，咁就計到個圓周幾長㗎喇。"
+            },
+
+            // --- 互動與鼓勵 ---
+            {
+                keywords: ["好難", "唔明", "不懂"],
+                written: "割圓術聽起來很複雜，但你可以想像切蛋糕或切西瓜。切的刀數越多，邊緣就越圓滑，對不對？數學就是觀察這些規律。",
+                spoken: "唔使怕！你試下想像切西瓜，切得越多刀，個形狀係咪越圓？數學其實就係觀察呢啲規律。慢慢嚟，你一定學得識。"
+            },
+            {
+                keywords: ["你好", "您好", "hi", "hello"],
+                written: "你好呀！我是劉徽。很高興看到現代的學生這麼好學。有什麼關於圓周的問題想問我嗎？",
+                spoken: "你好呀同學仔！見到你哋咁好學，老夫真係好安慰。快啲問我問題啦，我準備好講古仔喇。"
+            }
+        ];
+
+        // --- 通用回答庫 (當找不到關鍵字時) ---
+        const fallbackResponses = [
+            {
+                written: "這個問題很有趣，但老夫是數學家，我們還是聊聊圓周吧？你可以問我：「你寫了什麼書？」",
+                spoken: "呵呵，你呢個問題考起老夫喇！我哋不如講返數學啦，你知唔知我寫咗本咩書呀？"
+            },
+            {
+                written: "關於這個話題我不太清楚。不過講到圓周率，你知道以前的人以為它是 3 嗎？試著問我「以前的圓周率」。",
+                spoken: "呢樣嘢我唔係好識喔。不如我話你知，以前啲人以為圓周率係 3 㗎，係咪好大誤差呢？"
+            },
+            {
+                written: "這個問題太深奧了。不如我們回到課本內容，你知道「割圓術」是用什麼形狀開始切的嗎？(答案是六邊形)",
+                spoken: "哎呀，老夫年紀大，淨係掛住計數。不如你考下我，割圓術係由幾多邊形開始切㗎？"
+            }
+        ];
+
+        // --- 核心功能函數 ---
+
+        function sendMessage() {
+            const inputField = document.getElementById('user-input');
+            const text = inputField.value.trim();
+            if (!text) return;
+
+            // 1. 顯示學生訊息
+            addMessage(text, 'user');
+            inputField.value = '';
+
+            // 2. 搜尋答案
+            let response = null;
+            for (let item of knowledgeBase) {
+                for (let key of item.keywords) {
+                    if (text.toLowerCase().includes(key)) {
+                        response = item;
+                        break;
+                    }
+                }
+                if (response) break;
+            }
+
+            // 3. 找不到則隨機回應
+            if (!response) {
+                const randomIndex = Math.floor(Math.random() * fallbackResponses.length);
+                response = fallbackResponses[randomIndex];
+            }
+
+            // 4. 延遲回應 (模擬思考)
+            setTimeout(() => {
+                addMessage(response.written, 'ai');
+                speakText(response.spoken);
+            }, 600);
+        }
+
+        function addMessage(text, sender) {
+            const history = document.getElementById('chat-history');
+            const div = document.createElement('div');
+            div.className = `msg ${sender}`;
+            if (sender === 'ai') {
+                div.innerHTML = `<span class="ai-name">劉徽爺爺</span>${text}`;
+            } else {
+                div.innerText = text;
+            }
+            history.appendChild(div);
+            history.scrollTop = history.scrollHeight;
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        // --- 語音與 SVG 動畫控制 ---
+
+        function speakText(text) {
+            if (!window.speechSynthesis) {
+                alert("你的瀏覽器不支持語音功能。");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            
+            // 停止之前的動畫
+            stopTalking();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-HK'; 
+            utterance.rate = 0.9; 
+            utterance.pitch = 0.8;
+
+            // 開始說話：啟動 SVG 動畫
+            utterance.onstart = function() {
+                startTalking();
+            };
+            
+            // 結束說話：停止 SVG 動畫
+            utterance.onend = function() {
+                stopTalking();
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function startTalking() {
+            // 透過增加 CSS class 來啟動 SVG 內的動畫
+            document.getElementById('avatar-container').classList.add('talking');
+        }
+
+        function stopTalking() {
+            document.getElementById('avatar-container').classList.remove('talking');
+        }
+    </script>
+</body>
+</html>
